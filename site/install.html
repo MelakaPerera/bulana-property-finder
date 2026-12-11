@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Install Bulana Collector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
+<style>
+  .guide { max-width: 720px; margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 28px; }
+  .guide h1 { font: 600 28px/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+  .guide h2 { font: 600 19px var(--font-display); margin: 0 0 10px; }
+  .guide p, .guide li { line-height: 1.6; }
+  .guide p { margin: 0; }
+  .lead { color: var(--muted); font-size: 16px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: step; }
+  .steps > li {
+    counter-increment: step; position: relative;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 16px 16px 60px;
+  }
+  .steps > li::before {
+    content: counter(step); position: absolute; left: 16px; top: 15px;
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-fg); font: 600 15px var(--font-display);
+  }
+  .steps strong { display: block; margin-bottom: 4px; font-size: 16px; }
+  .download { display: inline-block; margin-top: 10px; text-decoration: none; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .screen {
+    margin-top: 10px; border-radius: 8px; padding: 12px 14px; font-size: 13.5px;
+    background: #1f5fbf; color: #fff; max-width: 420px;
+  }
+  .screen b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .screen u { text-underline-offset: 2px; }
+  .plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  code { font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .back { color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./" style="text-decoration:none">
+      <span class="brand-name">Bulana</span>
+      <span class="brand-sub">Property Finder</span>
+    </a>
+  </div>
+</header>
+
+<main class="guide">
+  <div>
+    <h1>Install Bulana Collector</h1>
+    <p class="lead">LankaPropertyWeb only lets ordinary home and office computers read its listings, so one
+      computer collects them each morning and sends them to the Property Finder. This takes about five minutes,
+      once.</p>
+  </div>
+
+  <section>
+    <h2>Before you start</h2>
+    <ul class="plain">
+      <li>A Windows 10 or 11 computer that is usually switched on during the day.</li>
+      <li>The key you were sent. It is a long code that starts with <code>github_pat_</code>.
+        Keep it private; anyone with it could change the Property Finder.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Steps</h2>
+    <ol class="steps">
+      <li>
+        <strong>Download the program</strong>
+        <a class="btn download" href="https://github.com/MelakaPerera/bulana-property-finder/releases/latest/download/BulanaCollector.exe">Download BulanaCollector.exe</a>
+        <p class="note">About 15 MB. Your browser may ask whether to keep it; choose Keep.</p>
+      </li>
+      <li>
+        <strong>Open it from your Downloads folder</strong>
+        <p>Windows may show a blue box because the program is not from a large publisher:</p>
+        <div class="screen" aria-hidden="true"><b>Windows protected your PC</b>Microsoft Defender SmartScreen prevented an unrecognised app from starting. <u>More info</u></div>
+        <p class="note">Click <b>More info</b>, then <b>Run anyway</b>.</p>
+      </li>
+      <li>
+        <strong>Paste the key and click Install</strong>
+        <p>Click in the box, press <b>Ctrl + V</b> to paste the key, then click <b>Install</b>.</p>
+      </li>
+      <li>
+        <strong>That's it</strong>
+        <p>A message confirms the first collection has started. It works in the background for about
+          15 minutes, and the listings appear on the Property Finder a few minutes after that.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>After installing</h2>
+    <ul class="plain">
+      <li>It runs by itself every day from 7 am, or as soon as the computer is switched on and online. There is
+        nothing to open.</li>
+      <li>If the computer is off all day, the Property Finder keeps the previous day's LankaPropertyWeb listings.</li>
+      <li>To check on it, open the Start menu and choose <b>Bulana Collector</b>. It shows when it last sent
+        listings, and has buttons to collect now or uninstall.</li>
+      <li>It updates itself when a new version is released.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>If something goes wrong</h2>
+    <ul class="plain">
+      <li><b>"This key is not valid"</b>: the key may have been copied incompletely or has expired. Ask for a
+        new one.</li>
+      <li><b>"Last attempt failed"</b> in the Bulana Collector window: take a screenshot and send it to the person
+        who set this up for you.</li>
+      <li><b>Your antivirus blocks the program</b>: allow it, or ask the person who set this up for help.</li>
+    </ul>
+  </section>
+
+  <p><a class="back" href="./">← Back to the Property Finder</a></p>
+</main>
+</body>
+</html>

@@ -38,25 +38,27 @@ After that it updates itself every day at about 5 am Sri Lanka time. If a run
 fails, GitHub emails the account owner and the website keeps showing the
 previous day's data.
 
-## LankaPropertyWeb is collected from a Mac
+## LankaPropertyWeb is collected on the agent's computer
 
 LankaPropertyWeb refuses requests from GitHub's servers (HTTP 403), so GitHub
-only scrapes ikman.lk. A Mac does the LankaPropertyWeb part:
+only scrapes ikman.lk. **Bulana Collector** (`collector/`), a small Windows
+program on the agent's computer, does the LankaPropertyWeb part:
 
-- `scripts/mac-lpw-upload.sh` scrapes LankaPropertyWeb (about 12 minutes),
-  uploads the listings to the `lpw-upload` branch and asks GitHub to rebuild
-  the site.
-- A macOS schedule (`~/Library/LaunchAgents/com.bulana.lpw-upload.plist`) runs
-  it every day at 7 am, or when the Mac next wakes if it was asleep.
-- macOS does not let scheduled jobs read the Documents folder, so the schedule
-  runs a separate copy of this project in
-  `~/Library/Application Support/Bulana`. It updates itself from GitHub
-  before each run.
-- Its log is `~/Library/Logs/bulana-lpw-upload.log`.
+- It runs daily from 7 am via Windows Task Scheduler (retrying every two hours
+  until 9 pm if the computer was off or offline), scrapes LankaPropertyWeb,
+  uploads the listings to the `lpw-upload` branch with a key that can only
+  write to this repository, and asks GitHub to rebuild the site.
+- Pushing a tag like `collector-v1.0.1` builds a new `BulanaCollector.exe`
+  (`.github/workflows/build-collector.yml`) and publishes it as a release;
+  installed copies update themselves on their next run.
+- It downloads `config.json` from this repository on every run, so district
+  and alias changes need no new version.
+- Install guide for the agent: `site/install.html`. Handover steps for you:
+  [HANDOVER.md](HANDOVER.md).
 
-If the Mac is off for a day, the site keeps the previous LankaPropertyWeb
-listings. To stop the schedule:
-`launchctl bootout gui/$(id -u)/com.bulana.lpw-upload`
+`scripts/mac-lpw-upload.sh` is the older Mac version of the same job. It
+switches its own schedule off once the Windows collector has uploaded, and can
+be run by hand as a fallback.
 
 ## Run it on your own computer
 
