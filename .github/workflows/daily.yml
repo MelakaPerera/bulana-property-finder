@@ -3,6 +3,8 @@ name: Daily property update
 on:
   schedule:
     - cron: "30 23 * * *"   # 05:00 Sri Lanka time, every day
+  repository_dispatch:       # the LankaPropertyWeb collector asks for a rebuild after uploading
+    types: [lpw-upload]
   workflow_dispatch:         # lets you press "Run workflow" by hand
     inputs:
       only:
@@ -43,11 +45,14 @@ jobs:
           fi
 
       # LankaPropertyWeb refuses requests from GitHub's servers, so its
-      # listings are scraped on a Mac and uploaded to the "lpw-upload" branch.
-      - name: Fetch LankaPropertyWeb listings uploaded from the Mac
+      # listings are collected on the agent's computer (Bulana Collector)
+      # and uploaded to the "lpw-upload" branch.
+      - name: Fetch uploaded LankaPropertyWeb listings
         run: |
           if git fetch --depth=1 origin lpw-upload 2>/dev/null; then
-            git show FETCH_HEAD:lpw.json > lpw-upload.json
+            git log -1 --format='Upload: %s (%cr)' FETCH_HEAD
+            git show FETCH_HEAD:lpw.json.gz 2>/dev/null | gunzip > lpw-upload.json \
+              || git show FETCH_HEAD:lpw.json > lpw-upload.json
           else
             echo "No upload yet"
           fi
@@ -60,7 +65,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Scrape ikman.lk and LankaPropertyWeb
-        run: python -m scraper --lpw-import lpw-upload.json ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+        run: python -m scraper --lpw-import lpw-upload.json ${{ github.event_name == 'repository_dispatch' && '--only lpw' || (inputs.only && format('--only {0}', inputs.only)) || '' }}
 
       - name: Save today's data
         run: |

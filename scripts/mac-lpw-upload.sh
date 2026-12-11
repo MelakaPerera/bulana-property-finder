@@ -13,6 +13,20 @@ git pull -q --ff-only || echo "Could not update the code; using the current copy
 .venv/bin/pip install -q -r requirements.txt
 
 SLUG="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
+
+# Once the agent's Windows computer is uploading, this Mac is no longer
+# needed: switch the daily schedule off and stop.
+LAST="$(gh api "repos/$SLUG/commits/lpw-upload" --jq '.commit.message + "|" + .commit.committer.date' 2>/dev/null || true)"
+if [[ "$LAST" == *"(Windows collector)"* ]]; then
+  WHEN="${LAST##*|}"
+  if (( $(date -u +%s) - $(date -u -j -f "%Y-%m-%dT%H:%M:%SZ" "$WHEN" +%s) < 3*86400 )); then
+    echo "The agent's computer uploaded on $WHEN. Switching this Mac's schedule off."
+    PLIST="$HOME/Library/LaunchAgents/com.bulana.lpw-upload.plist"
+    rm -f "$PLIST"
+    launchctl bootout "gui/$(id -u)/com.bulana.lpw-upload" 2>/dev/null || true
+    exit 0
+  fi
+fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
