@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from bs4 import BeautifulSoup
 
-from .common import Fetcher, clean, norm, parse_int, parse_land_size, parse_price, total_price
+from .common import Fetcher, clean, furnishing, norm, parse_int, parse_land_size, parse_price, total_price
 
 BASE = "https://www.lankapropertyweb.com"
 
@@ -97,6 +97,9 @@ def _parse_card(card, section: str) -> dict | None:
     price_el = card.select_one(".listing-price")
     price, unit = parse_price(price_el.get_text(" ", strip=True) if price_el else "")
     title = re.sub(r"\s*(\.\.\.|…)$", "…", text(".listing-title"))
+    ptype = _property_type(section, text(".listing-summery .type"))
+    amenities = " ".join(clean(li.get_text(" ", strip=True)) for li in card.select(".amenities li"))
+    desc = re.sub(r"\bmore\s*»?\s*$", "", text(".listing-description"))
 
     return {
         "id": "lpw:" + ad_id,
@@ -104,7 +107,7 @@ def _parse_card(card, section: str) -> dict | None:
         "url": BASE + href if href.startswith("/") else href,
         "title": title,
         "deal": SECTIONS[section],
-        "type": _property_type(section, text(".listing-summery .type")),
+        "type": ptype,
         "city": text("a.listing-header .location"),
         "district": "",
         "addr": text(".listing-address"),
@@ -117,6 +120,7 @@ def _parse_card(card, section: str) -> dict | None:
         "sqft": sqft if sqft and sqft < 200000 else None,
         "img": img_url,
         "seller": "Agent" if agent is not None else "",
+        "furn": furnishing(title, desc, amenities) if ptype != "land" else None,
     }
 
 

@@ -7,7 +7,7 @@
 <title>Bulana Property Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -70,6 +70,17 @@
         <option value="">Any</option>
         <option value="1">1+</option><option value="2">2+</option><option value="3">3+</option>
         <option value="4">4+</option><option value="5">5+</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label" for="furn">Furnishing <span class="hint">only ads that say so</span></label>
+      <select id="furn">
+        <option value="">Any</option>
+        <option value="any">Furnished (fully or semi)</option>
+        <option value="full">Fully furnished</option>
+        <option value="semi">Semi-furnished</option>
+        <option value="none">Unfurnished</option>
       </select>
     </div>
 
@@ -139,6 +150,6 @@
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>

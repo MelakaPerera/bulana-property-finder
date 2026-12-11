@@ -12,7 +12,7 @@ import math
 import re
 from concurrent.futures import ThreadPoolExecutor
 
-from .common import Fetcher, clean, norm, parse_int, parse_land_size, parse_price, total_price
+from .common import Fetcher, clean, furnishing, norm, parse_int, parse_land_size, parse_price, total_price
 
 BASE = "https://ikman.lk/en/ads"
 
@@ -100,6 +100,7 @@ def _parse_ad(ad: dict, deal: str, ptype: str, district: str, locations: dict) -
         "sqft": None,
         "img": ad.get("imgUrl") or "",
         "seller": clean(ad.get("shopName")),
+        "furn": furnishing(ad.get("title")) if ptype != "land" else None,
     }
 
 
@@ -124,6 +125,30 @@ def _scrape_area(fetcher, town_slug, category, district, locations, max_pages, w
             last_page = max(1, math.ceil((pag.get("total") or 0) / size))
         page += 1
     return out
+
+
+# ikman lets sellers tick a furnishing box only for apartment rentals.
+FURNISH_FILTER = {"fully_furnished": "full", "semi_furnished": "semi", "unfurnished": "none"}
+
+
+def _furnished_ids(fetcher: Fetcher, district: str, value: str, max_pages: int) -> set[str]:
+    """IDs of apartment rentals ikman lists under one furnishing value."""
+    ids, page, last_page = set(), 1, 1
+    while page <= last_page and page <= max_pages:
+        url = f"{BASE}/{district}/apartment-rentals?enum.furnished_status={value}"
+        data = _page_data(fetcher.get(url + (f"&page={page}" if page > 1 else "")))
+        if not data or not data.get("ads"):
+            break
+        for ad in data["ads"]:
+            # Paid placements appear on every page whatever the filter says.
+            if ad.get("isFeaturedAd") or ad.get("isTopAd") or (ad.get("category") or {}).get("id") != 938:
+                continue
+            ids.add("ik:" + str(ad["id"]))
+        if page == 1:
+            pag = data.get("paginationData") or {}
+            last_page = max(1, math.ceil((pag.get("total") or 0) / (pag.get("pageSize") or 25)))
+        page += 1
+    return ids
 
 
 def scrape(config: dict, locations: dict, fetcher: Fetcher, log=print) -> list[dict]:
@@ -153,4 +178,17 @@ def scrape(config: dict, locations: dict, fetcher: Fetcher, log=print) -> list[d
                 results.setdefault(item["id"], item)
             if n % 50 == 0 or n == len(futures):
                 log(f"  ikman: {n}/{len(futures)} town/category pages done, {len(results)} listings")
+
+    if "apartment" in wanted_types:
+        tagged = 0
+        for district in config["districts"]:
+            if district not in locations["districts"]:
+                continue
+            for value, furn in FURNISH_FILTER.items():
+                for ad_id in _furnished_ids(fetcher, district, value, 150):
+                    item = results.get(ad_id)
+                    if item and item["deal"] == "rent" and item["type"] == "apartment":
+                        item["furn"] = furn  # the seller's own answer beats title wording
+                        tagged += 1
+        log(f"  ikman: furnishing taken from ikman's filter for {tagged} apartment rentals")
     return list(results.values())

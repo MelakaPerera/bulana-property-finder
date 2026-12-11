@@ -120,6 +120,31 @@ def parse_int(text: str | None) -> int | None:
     return int(m.group()) if m else None
 
 
+_SEMI = re.compile(r"\bsemi\s*-?\s*furnish", re.I)
+_UNFURN = re.compile(r"\b(?:un|non|not)\s*-?\s*furnish|\bwithout\s+furniture|ගෘහ\s*භාණ්ඩ\s*රහිත", re.I)
+_FURN = re.compile(r"\bfurnish|\bwith\s+furniture|ගෘහ\s*භාණ්ඩ\s*සහිත|ෆර්නිචර්\s*සහිත", re.I)
+
+
+def furnishing(*texts: str | None) -> str | None:
+    """'full', 'semi', 'none', or None when the text does not say (or says
+    both, as in 'furnished or unfurnished units available')."""
+    t = " ".join(x for x in texts if x)
+    if not t:
+        return None
+    if _SEMI.search(t):
+        return "semi"
+    unfurn = bool(_UNFURN.search(t))
+    # A 'furnish' word that is not part of 'unfurnished'/'semi-furnished'
+    furn = bool(_FURN.search(_UNFURN.sub(" ", t)))
+    if unfurn and furn:
+        return None
+    if unfurn:
+        return "none"
+    if furn:
+        return "full"
+    return None
+
+
 def total_price(price: int | None, unit: str, perches: float | None) -> int | None:
     """Whole-property price where it can be worked out (sale listings)."""
     if price is None:

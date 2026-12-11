@@ -27,7 +27,7 @@ PART_SIZE = 4000   # listings per file the website downloads
 COLUMNS = [
     "id", "src", "url", "title", "deal", "type", "city", "district", "addr",
     "price", "unit", "total", "beds", "baths", "perches", "sqft", "img",
-    "seller", "first", "last", "prev", "changed", "dup",
+    "seller", "first", "last", "prev", "changed", "dup", "furn",
 ]
 
 
@@ -96,7 +96,7 @@ def merge(previous: dict[str, dict], scraped: list[dict], today: str) -> dict[st
                     and item["unit"] == old.get("unit"):
                 item.update(prev=old["price"], changed=seen)
             # A page that briefly drops a detail should not erase what we knew.
-            for key in ("beds", "baths", "perches", "sqft", "img", "price", "total"):
+            for key in ("beds", "baths", "perches", "sqft", "img", "price", "total", "furn"):
                 if item.get(key) in (None, "") and old.get(key) not in (None, ""):
                     item[key] = old[key]
         item["dup"] = None

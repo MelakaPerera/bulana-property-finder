@@ -6,6 +6,7 @@
   const PAGE = 48;
   const SRC_NAME = { ikman: 'ikman.lk', lpw: 'LankaPropertyWeb' };
   const TYPE_NAME = { house: 'House', land: 'Land', apartment: 'Apartment', room: 'Room / annex' };
+  const FURN_NAME = { full: 'Fully furnished', semi: 'Semi-furnished', none: 'Unfurnished' };
   const $ = (id) => document.getElementById(id);
 
   let all = [];          // every listing
@@ -59,7 +60,7 @@
     o.age = dayDiff(meta.today, o.first);
     o.pct = o.prev && o.price ? (o.price - o.prev) / o.prev * 100 : 0;
     o.recentChange = !!(o.changed && o.pct && dayDiff(meta.today, o.changed) <= 14);
-    o.hay = [o.title, o.city, o.district, o.addr, o.seller, TYPE_NAME[o.type], o.deal === 'sale' ? 'sale buy' : 'rent rental lease',
+    o.hay = [o.title, o.city, o.district, o.addr, o.seller, TYPE_NAME[o.type], FURN_NAME[o.furn] || '', o.deal === 'sale' ? 'sale buy' : 'rent rental lease',
       o.beds ? `${o.beds} bed ${o.beds} bedroom ${o.beds}br` : '', o.perches ? `${o.perches} perch` : ''].join(' ').toLowerCase();
     return o;
   }
@@ -165,6 +166,7 @@
       pmin: parseAmount($('price-min').value),
       pmax: parseAmount($('price-max').value),
       beds: +$('beds').value || 0,
+      furn: $('furn').value,
       smin: parseFloat($('perch-min').value) || null,
       smax: parseFloat($('perch-max').value) || null,
       fresh: $('fresh').value,
@@ -195,6 +197,7 @@
       if (s.city && o.city !== s.city) return false;
       if (s.source && o.src !== s.source) return false;
       if (s.beds && !(o.beds >= s.beds)) return false;
+      if (s.furn && !(s.furn === 'any' ? o.furn === 'full' || o.furn === 'semi' : o.furn === s.furn)) return false;
       if (s.pmin != null && !(o.cmp >= s.pmin)) return false;
       if (s.pmax != null && !(o.cmp <= s.pmax)) return false;
       if (s.smin != null && !(o.perches >= s.smin)) return false;
@@ -253,6 +256,7 @@
     facts.push(TYPE_NAME[o.type] + (o.deal === 'rent' ? ' for rent' : ' for sale'));
     if (o.beds) facts.push(`${o.beds} bed`);
     if (o.baths) facts.push(`${o.baths} bath`);
+    if (o.furn) facts.push(FURN_NAME[o.furn]);
     if (o.perches) facts.push(`${num(o.perches)} perches`);
     if (o.sqft) facts.push(`${num(o.sqft)} sq ft`);
 
@@ -306,6 +310,7 @@
       'Total price (Rs)': o.total ?? '',
       'Bedrooms': o.beds ?? '',
       'Bathrooms': o.baths ?? '',
+      'Furnishing': FURN_NAME[o.furn] || 'Not stated',
       'Land (perches)': o.perches ?? '',
       'Floor area (sq ft)': o.sqft ?? '',
       'Previous price (Rs)': o.prev ?? '',
@@ -348,7 +353,7 @@
   }
 
   /* ---------- shareable URL ---------- */
-  const URL_KEYS = { q: 'q', district: 'district', city: 'city', 'price-min': 'min', 'price-max': 'max', beds: 'beds', 'perch-min': 'smin', 'perch-max': 'smax', fresh: 'new', source: 'site', sort: 'sort' };
+  const URL_KEYS = { q: 'q', district: 'district', city: 'city', 'price-min': 'min', 'price-max': 'max', beds: 'beds', furn: 'furn', 'perch-min': 'smin', 'perch-max': 'smax', fresh: 'new', source: 'site', sort: 'sort' };
 
   function writeUrl(s) {
     const p = new URLSearchParams();
@@ -386,7 +391,7 @@
 
   $('search-form').addEventListener('submit', (e) => { e.preventDefault(); apply(); });
   ['q', 'price-min', 'price-max', 'perch-min', 'perch-max'].forEach((id) => $(id).addEventListener('input', soon));
-  ['city', 'beds', 'fresh', 'source', 'changed', 'group', 'sort'].forEach((id) => $(id).addEventListener('change', apply));
+  ['city', 'beds', 'furn', 'fresh', 'source', 'changed', 'group', 'sort'].forEach((id) => $(id).addEventListener('change', apply));
   $('district').addEventListener('change', () => { fillCities(); apply(); });
   document.querySelectorAll('[data-type]').forEach((c) => c.addEventListener('change', apply));
   document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { setDeal(b.dataset.deal); apply(); }));
@@ -397,7 +402,7 @@
     $('filters-toggle').setAttribute('aria-expanded', open);
   });
   $('reset').addEventListener('click', () => {
-    ['q', 'district', 'price-min', 'price-max', 'beds', 'perch-min', 'perch-max', 'fresh', 'source'].forEach((id) => { $(id).value = ''; });
+    ['q', 'district', 'price-min', 'price-max', 'beds', 'furn', 'perch-min', 'perch-max', 'fresh', 'source'].forEach((id) => { $(id).value = ''; });
     $('sort').value = 'new';
     document.querySelectorAll('[data-type]').forEach((c) => { c.checked = false; });
     $('changed').checked = false;
